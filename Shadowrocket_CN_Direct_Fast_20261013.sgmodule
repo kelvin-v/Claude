@@ -1,4 +1,4 @@
-#!name=中国国内服务直连·极速版 2026-11-13
+#!name=中国国内服务直连·极速版 2026-11-16
 #!desc=国内静态域名+China_Domain补全与GeoIP直连，保留番茄去广告和海外AI代理；不改DNS/MITM。
 #!author=kelvin-v / ChatGPT
 
@@ -632,6 +632,15 @@ DOMAIN-SUFFIX,apzones.com,DIRECT
 DOMAIN-SUFFIX,bytedance.com,DIRECT
 DOMAIN-SUFFIX,bytedance.net,DIRECT
 DOMAIN-SUFFIX,bytedance.org,DIRECT
+
+# 2026-11-16: 根据 11/14–11/16 Shadowrocket 日志补全国内字节/汽水业务漏网域名，低优先级位于既有专用规则之后。
+DOMAIN-SUFFIX,qishui.com,DIRECT
+DOMAIN-SUFFIX,open-douyin.com,DIRECT
+DOMAIN-SUFFIX,bytemastatic.com,DIRECT
+DOMAIN-SUFFIX,searchpstatp.com,DIRECT
+DOMAIN-SUFFIX,ecombdpage.com,DIRECT
+DOMAIN-SUFFIX,doubaocdn.com,DIRECT
+DOMAIN-SUFFIX,chengzijianzhan.com,DIRECT
 
 # 补齐约 3,600 个国内纯域名后缀；保留本文件的全部静态规则与番茄广告 REJECT 优先级。
 DOMAIN-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/China/China_Domain.list,DIRECT
