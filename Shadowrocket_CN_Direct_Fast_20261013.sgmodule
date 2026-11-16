@@ -642,6 +642,10 @@ DOMAIN-SUFFIX,ecombdpage.com,DIRECT
 DOMAIN-SUFFIX,doubaocdn.com,DIRECT
 DOMAIN-SUFFIX,chengzijianzhan.com,DIRECT
 
+# 2026-11-16: 显式直连国内抖音功能/监测域名。
+DOMAIN,frontier-aweme.snssdk.com,DIRECT
+DOMAIN,mon.zijieapi.com,DIRECT
+
 # 补齐约 3,600 个国内纯域名后缀；保留本文件的全部静态规则与番茄广告 REJECT 优先级。
 DOMAIN-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/China/China_Domain.list,DIRECT
 
