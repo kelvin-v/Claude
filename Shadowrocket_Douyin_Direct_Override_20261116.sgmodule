@@ -1,9 +1,0 @@
-#!name=抖音域名直连例外（优先规则）
-#!desc=解除两条国内抖音域名被其他广告模块精确 REJECT 的冲突；须在 Shadowrocket 模块列表置顶。仅两条 DOMAIN 规则，无 DNS/MITM/脚本修改。
-#!author=kelvin-v / ChatGPT
-
-# 高优先级例外：将本模块排在去广告模块和中国国内服务直连模块之前。
-# 注意：模块内部规则已正确，并不能覆盖排在它上方的其他模块。
-[Rule]
-DOMAIN,frontier-aweme.snssdk.com,DIRECT
-DOMAIN,mon.zijieapi.com,DIRECT
