@@ -40,11 +40,8 @@ DOMAIN-SUFFIX,assetsconfigcdn.org,PROXY
 DOMAIN-SUFFIX,prodregistryv2.org,PROXY
 DOMAIN-SUFFIX,beyondwickedmapping.org,PROXY
 DOMAIN,api.statsig.com,PROXY
-DOMAIN,api.statsigcdn.com,PROXY
 DOMAIN,console.statsig.com,PROXY
 DOMAIN,cdn.console.statsig.com,PROXY
-DOMAIN,console.statsigcdn.com,PROXY
-DOMAIN,events.statsigapi.net,PROXY
 DOMAIN,cloudflare-dns.com,PROXY
 DOMAIN,idliststorage.blob.core.windows.net,PROXY
 DOMAIN,cdn.growthbook.io,PROXY
@@ -58,7 +55,6 @@ DOMAIN-SUFFIX,intercom.io,PROXY
 DOMAIN-SUFFIX,intercomcdn.com,PROXY
 DOMAIN-SUFFIX,intercom.com,PROXY
 DOMAIN,browser-intake-us5-datadoghq.com,PROXY
-DOMAIN,http-intake.logs.us5.datadoghq.com,PROXY
 DOMAIN,cdn.usefathom.com,PROXY
 DOMAIN-KEYWORD,datadog,PROXY
 DOMAIN-KEYWORD,sentry,PROXY
@@ -67,8 +63,6 @@ DOMAIN-KEYWORD,sift,PROXY
 # --- Authentication / anti-bot / sign-in (some hosts are shared) ---
 DOMAIN,challenges.cloudflare.com,PROXY
 DOMAIN,accounts.google.com,PROXY
-DOMAIN,oauth2.googleapis.com,PROXY
-DOMAIN,accounts.googleusercontent.com,PROXY
 DOMAIN,apis.google.com,PROXY
 DOMAIN-SUFFIX,googleapis.com,PROXY
 DOMAIN-SUFFIX,googleusercontent.com,PROXY
@@ -79,8 +73,6 @@ DOMAIN,entra.microsoft.com,PROXY
 DOMAIN,appsforoffice.microsoft.com,PROXY
 
 # --- Artifact viewer external fonts and JS CDN (explicit Anthropic documents) ---
-DOMAIN,fonts.googleapis.com,PROXY
-DOMAIN,fonts.gstatic.com,PROXY
 DOMAIN,cdnjs.cloudflare.com,PROXY
 DOMAIN,cdn.jsdelivr.net,PROXY
 DOMAIN,cdn.tailwindcss.com,PROXY
@@ -92,12 +84,8 @@ DOMAIN-SUFFIX,github.com,PROXY
 DOMAIN-SUFFIX,githubusercontent.com,PROXY
 DOMAIN-SUFFIX,githubassets.com,PROXY
 DOMAIN-SUFFIX,github.io,PROXY
-DOMAIN,raw.githubusercontent.com,PROXY
-DOMAIN,storage.googleapis.com,PROXY
-DOMAIN,formulae.brew.sh,PROXY
 DOMAIN-SUFFIX,brew.sh,PROXY
 DOMAIN-SUFFIX,googlesource.com,PROXY
-DOMAIN,registry.npmjs.org,PROXY
 DOMAIN-SUFFIX,npmjs.org,PROXY
 DOMAIN-SUFFIX,npmjs.com,PROXY
 
@@ -132,12 +120,6 @@ IP-CIDR,153.61.208.0/20,PROXY,no-resolve
 IP-CIDR6,2607:6bc0::/48,PROXY,no-resolve
 IP-CIDR6,2607:6bc0:11::/48,PROXY,no-resolve
 IP-ASN,399358,PROXY,no-resolve
-
-# --- Additional original v2 exact matches (preserved) ---
-DOMAIN,featureassets.org,PROXY
-DOMAIN,assetsconfigcdn.org,PROXY
-DOMAIN,prodregistryv2.org,PROXY
-DOMAIN,beyondwickedmapping.org,PROXY
 
 # --- OpenAI / ChatGPT (web, iOS, Android, desktop, Codex, Sora, voice) ---
 # Official allowlist: help.openai.com/en/articles/9247338
