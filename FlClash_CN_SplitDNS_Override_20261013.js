@@ -1,7 +1,7 @@
 // FlClash / Mihomo script override (updated 2026-12-02).
 // Apply to an EXISTING subscription (including pure-node subscriptions) using Script Override.
 // Retains existing proxy nodes, groups, and TUN state. Requires FlClash DNS Override disabled.
-const main = (config) => {
+function main(config) {
   if (!config || typeof config !== "object") return config;
   const groups = Array.isArray(config["proxy-groups"]) ? config["proxy-groups"] : [];
   const proxies = Array.isArray(config.proxies) ? config.proxies : [];
@@ -47,6 +47,7 @@ const main = (config) => {
   config.dns = {
     ...oldDNS,
     enable: true,
+    listen: oldDNS.listen || "127.0.0.1:1053",
     ipv6: false,
     "enhanced-mode": oldDNS["enhanced-mode"] || "fake-ip",
     "fake-ip-range": oldDNS["fake-ip-range"] || "198.18.0.1/16",
@@ -218,4 +219,4 @@ const main = (config) => {
   config.rules = [...new Set(rules)];
   // No changes to TUN, incoming port, original groups or node secrets.
   return config;
-};
+}
