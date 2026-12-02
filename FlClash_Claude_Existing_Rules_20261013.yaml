@@ -1,6 +1,5 @@
-# FlClash / Mihomo classical ruleset synced 1:1 with Claude_All_Services_Shadowrocket_v3.sgmodule (2026-12-02).
-# Covers AI/LLM/Coding, Dev/Cloud/Packages, Google/YouTube/X/GitHub, Productivity/Payment, Academic/Publishers, Amazon/AWS, Leak tests.
-# No broad DOMAIN-KEYWORD rules; all IP rules include no-resolve.
+# FlClash / Mihomo classical ruleset synced 1:1 with Claude_All_Services_Shadowrocket_v3.sgmodule.
+# Auto-generated in place by GitHub Actions / proxy-add; do not edit manually.
 payload:
   - 'DOMAIN-SUFFIX,anthropic.com'
   - 'DOMAIN-SUFFIX,ant.dev'
@@ -331,3 +330,4 @@ payload:
   - 'DOMAIN-SUFFIX,scopus.com'
   - 'DOMAIN-SUFFIX,jstor.org'
   - 'DOMAIN-SUFFIX,cochranelibrary.com'
+  - 'DOMAIN-SUFFIX,artificialanalysis.ai'
