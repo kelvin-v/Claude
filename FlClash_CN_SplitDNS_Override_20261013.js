@@ -62,6 +62,10 @@ function main(config) {
     "nameserver-policy": {
       "+.images-amazon.com": proxyDNS,
       "+.browserleaks.com": proxyDNS,
+      "+.bing.com": proxyDNS,
+      "+.ssl-images-amazon.com": proxyDNS,
+      "+.jstor.org": proxyDNS,
+      "+.scopus.com": proxyDNS,
       "+.acm.org": proxyDNS,
       "+.acs.org": proxyDNS,
       "+.bmj.com": proxyDNS,
@@ -79,7 +83,8 @@ function main(config) {
       "rule-set:KELVIN_CN_CUSTOM,KELVIN_CN_FULL": cnDNS,
       "+.cn": cnDNS,
       "+.lan": ["system"],
-      "+.local": ["system"]
+      "+.local": ["system"],
+      "+.ts.net": ["system"]
     }
   };
 
@@ -172,6 +177,7 @@ function main(config) {
     "DOMAIN-SUFFIX,local,DIRECT",
     "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
     "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",
+    "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve",
     "IP-CIDR,172.16.0.0/12,DIRECT,no-resolve",
     "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
     "IP-CIDR,169.254.0.0/16,DIRECT,no-resolve",

@@ -95,7 +95,6 @@ DOMAIN-SUFFIX,withgoogle.com,PROXY
 DOMAIN-SUFFIX,googleplex.com,PROXY
 DOMAIN-SUFFIX,googleweblight.com,PROXY
 DOMAIN-SUFFIX,googlesource.com,PROXY
-DOMAIN-SUFFIX,gemini.com,PROXY
 DOMAIN-SUFFIX,x.com,PROXY
 DOMAIN-SUFFIX,twitter.com,PROXY
 DOMAIN-SUFFIX,t.co,PROXY
@@ -328,3 +327,8 @@ DOMAIN-SUFFIX,withpersona.com,PROXY
 DOMAIN-SUFFIX,yoti.com,PROXY
 DOMAIN-SUFFIX,usefathom.com,PROXY
 IP-CIDR,34.8.0.0/16,PROXY,no-resolve
+DOMAIN-SUFFIX,bioconductor.org,PROXY
+DOMAIN-SUFFIX,webofscience.com,PROXY
+DOMAIN-SUFFIX,scopus.com,PROXY
+DOMAIN-SUFFIX,jstor.org,PROXY
+DOMAIN-SUFFIX,cochranelibrary.com,PROXY
