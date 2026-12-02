@@ -1,4 +1,4 @@
-// FlClash / Mihomo script override (updated 2026-10-26).
+// FlClash / Mihomo script override (updated 2026-12-02).
 // Apply to an EXISTING subscription using Script Override; not a standalone YAML profile.
 // Retains existing proxy nodes, groups, and TUN state. Requires FlClash DNS Override disabled.
 const main = (config) => {
@@ -133,7 +133,7 @@ const main = (config) => {
     ...remain,
     // Last-chance mainland IP decision for an unknown domain may trigger DNS resolution.
     // Keep the large CN_IP rule-provider no-resolve to avoid extra premature DNS work.
-    "GEOIP,CN,DIRECT", "MATCH," + target
+    "GEOIP,CN,DIRECT", "MATCH,DIRECT"
   ];
   config.rules = [...new Set(rules)];
   // No changes to TUN, incoming port, original groups or node secrets.
