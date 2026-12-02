@@ -1,5 +1,5 @@
 // FlClash / Mihomo script override (updated 2026-12-02).
-// Apply to an EXISTING subscription using Script Override; not a standalone YAML profile.
+// Apply to an EXISTING subscription (including pure-node subscriptions) using Script Override.
 // Retains existing proxy nodes, groups, and TUN state. Requires FlClash DNS Override disabled.
 const main = (config) => {
   if (!config || typeof config !== "object") return config;
@@ -7,7 +7,7 @@ const main = (config) => {
   const proxies = Array.isArray(config.proxies) ? config.proxies : [];
   const providerNames = Object.keys(config["proxy-providers"] || {});
   const groupNames = groups.map(g => g && g.name).filter(Boolean);
-  const preferred = ["PROXY", "Proxy", "代理", "代理选择", "节点选择", "🚀 节点选择", "🚀 代理选择", "🚀 手动切换", "🚀 节点切换", "GLOBAL", "GLOBAL-SELECT", "🌐 全球加速", "国外流量", "国外代理"];
+  const preferred = ["PROXY", "Proxy", "proxy", "代理", "代理选择", "节点选择", "🚀 节点选择", "🚀 代理选择", "🚀 手动切换", "🚀 节点切换", "GLOBAL", "GLOBAL-SELECT", "🌐 全球加速", "国外流量", "国外代理"];
   let target = preferred.find(s => groupNames.includes(s));
   if (!target) {
     const ranked = groups.find(g => g && ["select", "url-test", "fallback", "load-balance"].includes(g.type) &&
@@ -36,17 +36,21 @@ const main = (config) => {
   const proxyDNS = ["https://8.8.8.8/dns-query#" + target, "https://1.1.1.1/dns-query#" + target];
   const oldDNS = config.dns && typeof config.dns === "object" ? config.dns : {};
   const defaultFakeIpFilter = [
-    "*.lan", "*.local", "+.msftconnecttest.com", "+.msftncsi.com",
-    "time.*.com", "ntp.*.com", "+.tailscale.com", "+.ts.net"
+    "+.lan", "+.local", "localhost", "time.windows.com",
+    "time.*.com", "ntp.*.com", "+.msftconnecttest.com", "+.msftncsi.com",
+    "+.tailscale.com", "+.ts.net"
   ];
+  const mergedFakeIpFilter = [...new Set([
+    ...(Array.isArray(oldDNS["fake-ip-filter"]) ? oldDNS["fake-ip-filter"] : []),
+    ...defaultFakeIpFilter
+  ])];
   config.dns = {
     ...oldDNS,
     enable: true,
     ipv6: false,
     "enhanced-mode": oldDNS["enhanced-mode"] || "fake-ip",
-    "fake-ip-filter": Array.isArray(oldDNS["fake-ip-filter"]) && oldDNS["fake-ip-filter"].length
-      ? oldDNS["fake-ip-filter"]
-      : defaultFakeIpFilter,
+    "fake-ip-range": oldDNS["fake-ip-range"] || "198.18.0.1/16",
+    "fake-ip-filter": mergedFakeIpFilter,
     "default-nameserver": ["223.5.5.5", "119.29.29.29"],
     "proxy-server-nameserver": cnDNS,
     "direct-nameserver": cnDNS,
@@ -55,6 +59,8 @@ const main = (config) => {
     fallback: [],
     "respect-rules": true,
     "nameserver-policy": {
+      "+.images-amazon.com": proxyDNS,
+      "+.browserleaks.com": proxyDNS,
       "rule-set:KELVIN_CN_CUSTOM,KELVIN_CN_FULL": cnDNS,
       "+.cn": cnDNS,
       "+.lan": ["system"],
@@ -133,6 +139,31 @@ const main = (config) => {
     "DOMAIN,ads5-normal-lq.zijieapi.com,REJECT"
   ];
 
+  // IP / DNS leak-test domains routed via proxy so exit & DNS verification works under MATCH,DIRECT.
+  const leakTestProxy = [
+    "DOMAIN-SUFFIX,dnsleaktest.com," + target,
+    "DOMAIN-SUFFIX,browserleaks.com," + target,
+    "DOMAIN-SUFFIX,ipleak.net," + target,
+    "DOMAIN-SUFFIX,ipinfo.io," + target,
+    "DOMAIN-SUFFIX,ipcheck.ing," + target,
+    "DOMAIN-SUFFIX,ip.sb," + target,
+    "DOMAIN-SUFFIX,ip-api.com," + target,
+    "DOMAIN-SUFFIX,whoer.net," + target
+  ];
+
+  // Self-contained LAN & private IP direct rules (for pure-node subscriptions).
+  const lanDirect = [
+    "DOMAIN-SUFFIX,lan,DIRECT",
+    "DOMAIN-SUFFIX,local,DIRECT",
+    "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
+    "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",
+    "IP-CIDR,172.16.0.0/12,DIRECT,no-resolve",
+    "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
+    "IP-CIDR,169.254.0.0/16,DIRECT,no-resolve",
+    "IP-CIDR6,fc00::/7,DIRECT,no-resolve",
+    "IP-CIDR6,fe80::/10,DIRECT,no-resolve"
+  ];
+
   // Overseas service IP ranges (Telegram, Google, Twitter, etc.) matching Shadowrocket; all no-resolve.
   const proxyIPs = [
     "IP-CIDR,91.108.56.0/22," + target + ",no-resolve",
@@ -160,19 +191,21 @@ const main = (config) => {
 
   // Order rationale:
   // 1. User existing REJECT + Fanqie/Pangolin REJECT.
-  // 2. KELVIN_CLAUDE (explicit AI/Google/YouTube/X/GitHub/TikTok proxy) BEFORE KELVIN_AD
-  //    so anti-AD never blocks statsigapi.net / featuregates.org / sentry / datadog endpoints
+  // 2. Leak-test domains + KELVIN_CLAUDE (explicit AI/Google/YouTube/X/GitHub/TikTok/Amazon/AWS proxy)
+  //    BEFORE KELVIN_AD so anti-AD never blocks statsigapi.net / featuregates.org / sentry / datadog
   //    needed by Claude & ChatGPT, and BEFORE CN sets so overseas services never leak DIRECT.
   // 3. KELVIN_AD (pure-domain anti-AD, zero IP-CIDR -> zero DNS trigger).
-  // 4. Explicit CN direct (.cn, custom 4k domains, MetaCubeX geosite/cn).
+  // 4. LAN/private IP bypass + explicit CN direct (.cn, custom 4k domains, MetaCubeX geosite/cn).
   // 5. KELVIN_GFW (MetaCubeX geosite/gfw) + overseas IP ranges (all no-resolve).
   // 6. KELVIN_CN_IP (no-resolve) + remaining subscription rules.
   // 7. MATCH,DIRECT (no bare GEOIP,CN,DIRECT ahead of it, avoiding proxy DNS overhead on domestic traffic).
   const rules = [
     ...rejected,
     ...fanqieBlocked,
+    ...leakTestProxy,
     "RULE-SET,KELVIN_CLAUDE," + target,
     "RULE-SET,KELVIN_AD,REJECT",
+    ...lanDirect,
     "DOMAIN-SUFFIX,cn,DIRECT",
     "RULE-SET,KELVIN_CN_CUSTOM,DIRECT",
     "RULE-SET,KELVIN_CN_FULL,DIRECT",
