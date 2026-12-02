@@ -1,0 +1,158 @@
+name: Sync Proxy Rules (Single Source of Truth)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Claude_All_Services_Shadowrocket_v3.sgmodule'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-rules
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        run: python -m pip install --quiet pyyaml
+
+      - name: Sync FlClash rules, resolve CN overlaps, and validate
+        run: |
+          python - <<'PY'
+          import pathlib, re, urllib.request, yaml
+
+          sr_path = pathlib.Path("Claude_All_Services_Shadowrocket_v3.sgmodule")
+          fc_path = pathlib.Path("FlClash_Claude_Existing_Rules_20261013.yaml")
+          cn_path = pathlib.Path("FlClash_CN_Custom_Domains_20261013.yaml")
+          js_path = pathlib.Path("FlClash_CN_SplitDNS_Override_20261013.js")
+
+          # 1. Normalize & deduplicate Shadowrocket v3 in place
+          header_lines = []
+          raw_rules = []
+          in_rules = False
+          for line in sr_path.read_text(encoding="utf-8").splitlines():
+              s = line.strip()
+              if not in_rules:
+                  header_lines.append(line)
+                  if s == "[Rule]":
+                      in_rules = True
+                  continue
+              if not s or s.startswith("#"):
+                  continue
+              # Allow users to append a bare domain or URL on mobile GitHub
+              if "," not in s:
+                  dom = re.sub(r"^https?://", "", s, flags=re.I).split("/")[0].split(":")[0].strip().lower().lstrip(".")
+                  if dom.startswith("www.") and dom.count(".") >= 2:
+                      dom = dom[4:]
+                  if dom:
+                      s = f"DOMAIN-SUFFIX,{dom},PROXY"
+                  else:
+                      continue
+              raw_rules.append(s)
+
+          seen = set()
+          norm_sr_rules = []
+          for r in raw_rules:
+              key = r.lower()
+              if key not in seen:
+                  seen.add(key)
+                  norm_sr_rules.append(r)
+
+          sr_path.write_text("\n".join(header_lines + norm_sr_rules) + "\n", encoding="utf-8", newline="\n")
+
+          # 2. Generate FlClash_Claude_Existing_Rules_20261013.yaml 1:1 in place (no duplicate files)
+          fc_rules = [re.sub(r",PROXY(,no-resolve)?$", r"\1", r) for r in norm_sr_rules]
+          fc_header = [
+              "# FlClash / Mihomo classical ruleset synced 1:1 with Claude_All_Services_Shadowrocket_v3.sgmodule.",
+              "# Auto-generated in place by GitHub Actions / proxy-add; do not edit manually.",
+              "payload:",
+          ]
+          fc_path.write_text("\n".join(fc_header + [f"  - '{r}'" for r in fc_rules]) + "\n", encoding="utf-8", newline="\n")
+          assert yaml.safe_load(fc_path.read_text(encoding="utf-8"))["payload"] == fc_rules
+
+          # 3. Collect all proxy domain suffixes & exact domains
+          proxy_suf = sorted({r.split(",")[1].lower() for r in fc_rules if r.startswith("DOMAIN-SUFFIX,")})
+          proxy_exact = sorted({r.split(",")[1].lower() for r in fc_rules if r.startswith("DOMAIN,")})
+
+          def is_proxy_domain(d):
+              d = d.lower()
+              if d in proxy_exact:
+                  return True
+              return any(d == s or d.endswith("." + s) for s in proxy_suf)
+
+          # 4. Remove overlapping domains from FlClash_CN_Custom_Domains_20261013.yaml in place
+          cn_lines = cn_path.read_text(encoding="utf-8").splitlines()
+          cn_out = []
+          removed_cn = []
+          for l in cn_lines:
+              m = re.match(r"\s*-\s*['\"]?(?:\+\.)?([a-zA-Z0-9.-]+)['\"]?\s*$", l)
+              if m and is_proxy_domain(m.group(1)):
+                  removed_cn.append(m.group(1).lower())
+                  continue
+              cn_out.append(l)
+          if removed_cn:
+              cn_path.write_text("\n".join(cn_out) + "\n", encoding="utf-8", newline="\n")
+              assert isinstance(yaml.safe_load(cn_path.read_text(encoding="utf-8"))["payload"], list)
+              print("Removed CN_CUSTOM overlaps:", removed_cn)
+
+          # 5. Lock any suffix overlapping MetaCubeX geosite/cn to proxyDNS in JS nameserver-policy
+          try:
+              meta_cn_txt = urllib.request.urlopen(
+                  "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.yaml",
+                  timeout=20,
+              ).read().decode("utf-8", errors="replace")
+              meta_cn = set()
+              for l in meta_cn_txt.splitlines():
+                  m = re.match(r"\s*-\s*['\"]?(?:\+\.)?([a-zA-Z0-9.-]+)['\"]?", l)
+                  if m:
+                      meta_cn.add(m.group(1).lower())
+
+              needed_locks = sorted({
+                  s for s in proxy_suf
+                  if any(d == s or d.endswith("." + s) for d in meta_cn)
+              })
+              js_txt = js_path.read_text(encoding="utf-8")
+              anchor = '      "rule-set:KELVIN_CN_CUSTOM,KELVIN_CN_FULL": cnDNS,'
+              assert anchor in js_txt
+              added_locks = []
+              for d in needed_locks:
+                  entry = f'      "+.{d}": proxyDNS,'
+                  if entry not in js_txt:
+                      js_txt = js_txt.replace(anchor, entry + "\n" + anchor, 1)
+                      added_locks.append(d)
+              if added_locks:
+                  js_path.write_text(js_txt, encoding="utf-8", newline="\n")
+                  print("Added proxyDNS locks in JS:", added_locks)
+          except Exception as exc:
+              print(f"Warning: skipped MetaCubeX cn check ({exc})")
+
+          print(f"Sync OK: {len(fc_rules)} rules in exact 1:1 parity.")
+          PY
+
+      - name: Validate JS syntax
+        run: node --check FlClash_CN_SplitDNS_Override_20261013.js
+
+      - name: Commit and push synced files if changed
+        run: |
+          if git diff --quiet; then
+            echo "Already in sync, no commit needed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Claude_All_Services_Shadowrocket_v3.sgmodule FlClash_Claude_Existing_Rules_20261013.yaml FlClash_CN_Custom_Domains_20261013.yaml FlClash_CN_SplitDNS_Override_20261013.js
+          git commit -m "Auto-sync FlClash rules and CN/DNS exclusions from Shadowrocket v3"
+          git push
