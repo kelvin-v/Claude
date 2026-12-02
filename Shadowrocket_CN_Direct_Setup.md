@@ -1,10 +1,10 @@
 # Shadowrocket 国内直连 + 双 DNS 使用说明
 
-版本：2026-12-02（未匹配流量默认直连；订阅文件路径保持不变）。目的：国内常用域名及中国大陆 IP 段直连，明确匹配代理规则的请求走代理，未匹配请求直连，DNS 按既有路由决策分为 DIRECT / PROXY 两条通道。
+版本：2026-12-02（未匹配流量默认直连；订阅文件路径保持不变）。目的：明确匹配代理规则的请求走代理，未匹配请求直连；只保留已知国内直连覆盖例外、原有 Apple/字节直连策略及中国 IP 规则，DNS 按既有路由决策分为 DIRECT / PROXY 两条通道。
 
 ## 订阅地址
 
-- 国内直连·极速版（推荐，保留番茄广告 REJECT）：https://raw.githubusercontent.com/kelvin-v/Claude/main/Shadowrocket_CN_Direct_Fast_20261013.sgmodule
+- 国内直连·极速版（精简规则，保留番茄广告 REJECT）：https://raw.githubusercontent.com/kelvin-v/Claude/main/Shadowrocket_CN_Direct_Fast_20261013.sgmodule
 - 已有双通道 DNS：https://raw.githubusercontent.com/kelvin-v/Claude/main/Claude_DNS_Overlay.sgmodule
 - Claude 专项模块：https://raw.githubusercontent.com/kelvin-v/Claude/main/Claude_All_Services_Shadowrocket_v3.sgmodule
 - IPv6 防泄漏（按需启用）：https://raw.githubusercontent.com/kelvin-v/Claude/main/Claude_IPv6_Leak_Guard.sgmodule
@@ -20,8 +20,8 @@
 ## DNS 设计与限制
 
 - `DIRECT` 匹配的域名：`direct-dns-server` 国内 AliDNS / DNSPod DoH，通常由本地网络直接请求。
-- 国内模块新增 `China_Domain.list` 纯域名 `DOMAIN-SET`，补齐原静态规则未覆盖的国内网站。没有直接引入 `China.list` 中宽泛的 USER-AGENT、`.ms` 及 `microsoft` 关键词，避免误伤国际流量。
-- 国内模块的兜底改为 `GEOIP,CN,DIRECT`（不带 `no-resolve`）：对未命中域名规则的主机可额外解析目标 IP，再判断是否属于中国大陆。可能增加 DNS 查询；解析到中国大陆 IP 时直连，其余未匹配流量由 `FINAL,DIRECT` 直连。该机制不保证所有国内网站都被识别。
+- 国内模块不再加载 `China_Domain.list`；根据 2026-12-02 的 Johnshall 黑名单+去广告主配置及 Claude 模块，计算已知域名匹配交集，仅保留必要的直连覆盖项。原有 Apple、字节、Tailscale 和专用代理/广告规则保留。上游规则变化后需重新核对交集。
+- 保留 `GEOIP,CN,DIRECT`（不带 `no-resolve`）：当前主配置中有 19 条 IPv4 拦截规则与参考国内 IP 库存在重叠。该规则用于保留已有 IP 优先直连行为；其余未匹配流量由 `FINAL,DIRECT` 直连。
 - 代理和未分类查询：`dns-server` Google / Cloudflare DoH（`#proxy`），以及国外 DoH 兜底。
 - 代理节点域名自举：原 DNS 模块为 `proxy-dns-server` 单独指定 DNS-over-TLS。
 - 注意：`FINAL,DIRECT` 决定未匹配连接的直连策略，**不是保证 DNS 全部在服务器端由 Google / Cloudflare 完成**。代理域名经常由远程代理端解析，实际解析器取决于服务器。若国内 DNS 失败，仍可能发生设置中的 fallback 行为。
@@ -47,5 +47,5 @@
 ## 规则来源与生成说明
 
 - 基础头条/字节跳动条目来自 https://github.com/blackmatrix7/ios_rule_script/blob/master/rule/Shadowrocket/ByteDance/ByteDance.list (2026-10-04)，仅保留 DOMAIN/DOMAIN-SUFFIX；排除原始 TikTok USER-AGENT/IP。
-- 国内综合纯域名库：https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/China/China_Domain.list。
-- 本次通过 GitHub 读取与规则内容检查；**尚未在 iPhone 上导入或验证真实分流**。更新后在「配置 → 测试规则」和连接日志中核验；如果仍有误走代理，请提供实际域名及命中规则。
+- 交集计算参考源（不再作为运行时外部规则集加载）：https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Shadowrocket/China/China_Domain.list；主配置：https://johnshall.github.io/Shadowrocket-ADBlock-Rules-Forever/sr_top500_banlist_ad.conf。
+- 2026-12-02 精简：模块规则 604→537，移除 3,689 条外部国内域名列表；在国内模块优先、Claude 模块及 Johnshall 主配置随后匹配的域名模拟中，比对 88,968 个已知域名，无路由差异。不代表任意新增子域名、动态关键词或实际客户端合并顺序完全等价。**尚未在 iPhone 上导入或验证真实分流**。更新后在「配置 → 测试规则」和连接日志中核验。
