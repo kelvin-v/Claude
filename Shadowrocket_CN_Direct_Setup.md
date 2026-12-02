@@ -16,7 +16,7 @@
   - 修正 21 条去重后的海外服务 IP 规则：统一策略名为大写 `PROXY`、将 5 条 IPv6 段修正为 `IP-CIDR6`、全部补齐 `,no-resolve`，确保国内流量直达 `FINAL,DIRECT` 并由 `direct-dns-server`（国内加密 DoH）解析，不再绕代理查 DNS。
   - 从 `bypass-tun` 移除 `100.64.0.0/10` 避免与 Tailscale 冲突；从 `[MITM]` 移除无配套重写规则的 `*.googlevideo.com`。
 - **AI / 海外核心专项模块（`Claude_All_Services_Shadowrocket_v3.sgmodule`）**：
-  - 149 条精确海外核心规则（含 Amazon / AWS）（Anthropic/Claude、OpenAI/ChatGPT、Google/YouTube/Gemini、X/Twitter/Grok、GitHub/Copilot、Cursor/Perplexity/Poe/HuggingFace/Notion、国际版 TikTok/CapCut/BytePlus 等），移除 4 条被同文件后缀覆盖的冗余精确域名；全部 IP/ASN 规则带 `no-resolve`。
+  - 151 条精确海外核心规则（含 Amazon / AWS）（Anthropic/Claude、OpenAI/ChatGPT、Google/YouTube/Gemini、X/Twitter/Grok、GitHub/Copilot、Cursor/Perplexity/Poe/HuggingFace/Notion、国际版 TikTok/CapCut/BytePlus 等），移除 4 条被同文件后缀覆盖的冗余精确域名；全部 IP/ASN 规则带 `no-resolve`。
   - 因模块优先级高于主配置，Claude / ChatGPT 依赖的 `statsigapi.net`、`featuregates.org` 等端点不会被主配置的 `anti-AD` 误杀。
 - **专项分流补充（`Shadowrocket_CN_Direct_Fast_20261013.sgmodule`）**：
   - 2 条 Tailscale 规则 + 26 条番茄/穿山甲定向广告拦截；无 `FINAL`。

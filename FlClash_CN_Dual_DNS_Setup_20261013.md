@@ -14,7 +14,7 @@ https://raw.githubusercontent.com/kelvin-v/Claude/main/FlClash_CN_SplitDNS_Overr
 
 脚本自动拉取的规则集（无需手动添加）：
 
-- **核心海外服务（与 iOS v3 1:1 同步，149 条，含 Amazon / AWS）**：https://raw.githubusercontent.com/kelvin-v/Claude/main/FlClash_Claude_Existing_Rules_20261013.yaml
+- **核心海外服务（与 iOS v3 1:1 同步，151 条，含 Amazon / AWS）**：https://raw.githubusercontent.com/kelvin-v/Claude/main/FlClash_Claude_Existing_Rules_20261013.yaml
 - **纯域名广告拦截（anti-AD，约 10 万条，0 条 IP-CIDR）**：https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/master/anti-ad-clash.yaml
 - **GFW 海外代理库（MetaCubeX MRS）**：https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.mrs
 - **国内定制域名库（4,005 条，已修正 `origin-a.akamaihd.ne` 拼写）**：https://raw.githubusercontent.com/kelvin-v/Claude/main/FlClash_CN_Custom_Domains_20261013.yaml
