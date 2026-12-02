@@ -1,4 +1,4 @@
-#!name=中国国内服务直连·极速版 2026-11-16
+#!name=中国国内服务直连·极速版 2026-12-02
 #!desc=国内静态域名+China_Domain补全与GeoIP直连，保留番茄去广告和海外AI代理；不改DNS/MITM。
 #!author=kelvin-v / ChatGPT
 
@@ -649,5 +649,5 @@ DOMAIN-SET,https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master
 # 使用既有 DNS Overlay，不更改 DNS、IPv6 或节点设置。
 GEOIP,CN,DIRECT
 
-# 其他未匹配流量默认代理。
-FINAL,PROXY
+# 其他未匹配流量默认直连。
+FINAL,DIRECT
