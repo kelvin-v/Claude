@@ -1,26 +1,14 @@
-#!name=中国国内服务直连·极速版 2026-12-02
-#!desc=默认直连；仅保留与已知代理规则冲突的直连例外；保留去广告、Tailscale 和 DNS 设置。
+#!name=专项分流补充（Tailscale / 番茄去广告）
+#!desc=保留 Tailnet 专线和 26 条专项广告拦截；默认策略由主配置负责。
 #!author=kelvin-v / ChatGPT
 
-# 使用方式：先停用原“中国国内服务直连·全面版”，再单独启用此模块；不要同时开启两个版本。
-# 保留 Claude DNS Overlay、Claude All Services Proxy v3 和当前节点设置不变。
-# 不包含 MITM、脚本、URL Rewrite 或 DNS 设置。
-
-# 2026-11-07: 修复 Johnshall 主配置将 Tailscale 100.64.0.0/10 排除在 TUN 外的问题。
-# 其余旁路网段保留原样；不改变 DNS、节点及普通国内/国外分流。
 [General]
 tun-excluded-routes = 10.0.0.0/8,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.18.0.0/15,198.51.100.0/24,203.0.113.0/24,233.252.0.0/24,224.0.0.0/4,255.255.255.255/32,::1/128,::ffff:0:0/96,::ffff:0:0:0/96,64:ff9b::/96,64:ff9b:1::/48,100::/64,2001::/32,2001:20::/28,2001:db8::/32,2002::/16,3fff::/20,5f00::/16,fc00::/7,fe80::/10,ff00::/8
 bypass-tun = 10.0.0.0/8,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.18.0.0/15,198.51.100.0/24,203.0.113.0/24,233.252.0.0/24,224.0.0.0/4,255.255.255.255/32,::1/128,::ffff:0:0/96,::ffff:0:0:0/96,64:ff9b::/96,64:ff9b:1::/48,100::/64,2001::/32,2001:20::/28,2001:db8::/32,2002::/16,3fff::/20,5f00::/16,fc00::/7,fe80::/10,ff00::/8
 
 [Rule]
-# Tailnet 专线：先于国内 DIRECT / AI PROXY / FINAL 匹配。
 DOMAIN-SUFFIX,tail29cd41.ts.net,TAILSCALE
 IP-CIDR,100.85.58.109/32,TAILSCALE,no-resolve
-
-# 番茄小说：精准广告服务器拦截（参考 DD-AD / XiaoQi，2026-10-15）
-# 以下广告联盟拦截按目标域名生效，也可能影响其他使用穿山甲的 App。
-# 仅选择广告主机；不拦截 p*-novel.byteimg.com、正文/封面/听书视频 CDN、
-# ib.snssdk.com、i.snssdk.com、gecko.zijieapi.com、tnc3 等功能端点。
 DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
 DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
 DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
@@ -47,152 +35,3 @@ DOMAIN,ads5-normal.zijieapi.com,REJECT
 DOMAIN,ads5-normal-lf.zijieapi.com,REJECT
 DOMAIN,ads5-normal-hl.zijieapi.com,REJECT
 DOMAIN,ads5-normal-lq.zijieapi.com,REJECT
-
-# 以下两个专门广告 SDK 静态资源子域已被 pglstatp-toutiao.com 包含，
-# 不必重复添加（留在注释中记录来源，便于今后维护）。
-# DOMAIN,lf3-ad-union-sdk.pglstatp-toutiao.com,REJECT
-# DOMAIN,lf6-ad-union-sdk.pglstatp-toutiao.com,REJECT
-# 显式海外 AI 优先代理。
-DOMAIN-SUFFIX,chatgpt.com,PROXY
-DOMAIN-SUFFIX,openai.com,PROXY
-DOMAIN-SUFFIX,oaistatic.com,PROXY
-DOMAIN-SUFFIX,oaiusercontent.com,PROXY
-DOMAIN-SUFFIX,oaistatsig.com,PROXY
-DOMAIN-SUFFIX,openaimerge.com,PROXY
-DOMAIN-SUFFIX,statsigapi.net,PROXY
-DOMAIN-SUFFIX,statsigcdn.com,PROXY
-DOMAIN-SUFFIX,anthropic.com,PROXY
-DOMAIN-SUFFIX,claude.ai,PROXY
-DOMAIN-SUFFIX,claude.com,PROXY
-DOMAIN-SUFFIX,claudeusercontent.com,PROXY
-
-DOMAIN-SUFFIX,microsoftonline.com,PROXY
-DOMAIN-SUFFIX,windows.net,PROXY
-DOMAIN-SUFFIX,tiktokd.net,PROXY
-DOMAIN-SUFFIX,tiktokd.org,PROXY
-
-DOMAIN-SUFFIX,tiktok.com,PROXY
-DOMAIN-SUFFIX,tiktokv.com,PROXY
-DOMAIN-SUFFIX,tiktokcdn.com,PROXY
-DOMAIN-SUFFIX,tiktokcdn-us.com,PROXY
-DOMAIN-SUFFIX,tiktokrow.com,PROXY
-DOMAIN-SUFFIX,tiktokmusic.app,PROXY
-DOMAIN-SUFFIX,capcut.com,PROXY
-DOMAIN-SUFFIX,capcut.net,PROXY
-DOMAIN-SUFFIX,lemon8-app.com,PROXY
-DOMAIN-SUFFIX,byteplus.com,PROXY
-
-# Apple 专用代理。
-DOMAIN,humb.apple.com,PROXY
-DOMAIN,mask.icloud.com,PROXY
-DOMAIN,mask-h2.icloud.com,PROXY
-DOMAIN,mask-api.icloud.com,PROXY
-
-# 仅保留与当前上游代理规则冲突的直连例外。
-DOMAIN-SUFFIX,apple.com,DIRECT
-DOMAIN-SUFFIX,apple-dns.net,DIRECT
-DOMAIN-SUFFIX,cdn-apple.com,DIRECT
-DOMAIN-SUFFIX,aaplimg.com,DIRECT
-DOMAIN-SUFFIX,3c.3dmgame.com,DIRECT
-DOMAIN-SUFFIX,9ht.com,DIRECT
-DOMAIN-SUFFIX,adcdownload.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,adimages.sina.com.hk,DIRECT
-DOMAIN-SUFFIX,agora.io,DIRECT
-DOMAIN-SUFFIX,animetorrents.me,DIRECT
-DOMAIN-SUFFIX,az668014.vo.msecnd.net,DIRECT
-DOMAIN-SUFFIX,bbs.pcbeta.com,DIRECT
-DOMAIN-SUFFIX,bilibili.tv,DIRECT
-DOMAIN-SUFFIX,bqtalk.com,DIRECT
-DOMAIN-SUFFIX,browserleaks.com,DIRECT
-DOMAIN-SUFFIX,btcfans.com,DIRECT
-DOMAIN-SUFFIX,bx.in.th,DIRECT
-DOMAIN-SUFFIX,c.mi.com,DIRECT
-DOMAIN-SUFFIX,c.realme.com,DIRECT
-DOMAIN-SUFFIX,cds.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,chinanews.sina.com,DIRECT
-DOMAIN-SUFFIX,cl1-cdn.origin-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,cl3-cdn.origin-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,cl4-cdn.origin-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,cl5-cdn.origin-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,clientflow.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,cn,DIRECT
-DOMAIN-SUFFIX,configuration.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,dailynews.sina.com,DIRECT
-DOMAIN-SUFFIX,dandanzan.com,DIRECT
-DOMAIN-SUFFIX,dd-cdn.origin-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,dmzj.com,DIRECT
-DOMAIN-SUFFIX,dnspod.qcloud.com,DIRECT
-DOMAIN-SUFFIX,eeyy.com,DIRECT
-DOMAIN-SUFFIX,english.sina.com,DIRECT
-DOMAIN-SUFFIX,gspe19-cn.ls-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,hdbits.org,DIRECT
-DOMAIN-SUFFIX,heweifang2009.blog.163.com,DIRECT
-DOMAIN-SUFFIX,home.sina.com,DIRECT
-DOMAIN-SUFFIX,icloud-cdn.icloud.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,images-amazon.com,DIRECT
-DOMAIN-SUFFIX,init-p01md-lb.push-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,init-p01st-lb.push-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,init-s01st-lb.push-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,itunes-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,journals.sagepub.com,DIRECT
-DOMAIN-SUFFIX,loli.net,DIRECT
-DOMAIN-SUFFIX,m-team.cc,DIRECT
-DOMAIN-SUFFIX,mesu-cdn.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,mesu-china.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,metatrader5.com,DIRECT
-DOMAIN-SUFFIX,neiyi.tmall.com,DIRECT
-DOMAIN-SUFFIX,news.baidu.com,DIRECT
-DOMAIN-SUFFIX,novipnoad.com,DIRECT
-DOMAIN-SUFFIX,nvzhuang.tmall.com,DIRECT
-DOMAIN-SUFFIX,nytcnapps.oss-cn-hongkong.aliyuncs.com,DIRECT
-DOMAIN-SUFFIX,oascentral.sina.com.hk,DIRECT
-DOMAIN-SUFFIX,ocsp-lb.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,onlinelibrary.wiley.com,DIRECT
-DOMAIN-SUFFIX,oscdn.origin-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,oschina.net,DIRECT
-DOMAIN-SUFFIX,pancake.cdn-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,partner.toutiao.com,DIRECT
-DOMAIN-SUFFIX,popkart.tiancity.com,DIRECT
-DOMAIN-SUFFIX,prod-support.apple-support.akadns.net,DIRECT
-DOMAIN-SUFFIX,shortconn.im.qcloud.com,DIRECT
-DOMAIN-SUFFIX,sony.com,DIRECT
-DOMAIN-SUFFIX,ss.cn88.net,DIRECT
-DOMAIN-SUFFIX,stocks-sparkline-lb.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,store.storeimages.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,support-china.apple-support.akadns.net,DIRECT
-DOMAIN-SUFFIX,swcatalog-cdn.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,swdist.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,swscan-cdn.apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,takungpao.com,DIRECT
-DOMAIN-SUFFIX,tool.chinaz.com,DIRECT
-DOMAIN-SUFFIX,totheglory.im,DIRECT
-DOMAIN-SUFFIX,ttmeiju.com,DIRECT
-DOMAIN-SUFFIX,tutuapp.com,DIRECT
-DOMAIN-SUFFIX,tw.iqiyi.com,DIRECT
-DOMAIN-SUFFIX,us.weibo.com,DIRECT
-DOMAIN-SUFFIX,valid.origin-apple.com.akadns.net,DIRECT
-DOMAIN-SUFFIX,webstatic-sea.mihoyo.com,DIRECT
-DOMAIN-SUFFIX,weiphone.com,DIRECT
-DOMAIN-SUFFIX,weixin.sogou.com,DIRECT
-DOMAIN-SUFFIX,www.360.com,DIRECT
-DOMAIN-SUFFIX,www.58pic.com,DIRECT
-DOMAIN-SUFFIX,www.cnepub.com,DIRECT
-DOMAIN-SUFFIX,www.douyin.com,DIRECT
-DOMAIN-SUFFIX,www.iq.com,DIRECT
-DOMAIN-SUFFIX,www.landiannews.com,DIRECT
-DOMAIN-SUFFIX,www.metatrader4.com,DIRECT
-DOMAIN-SUFFIX,www.udacity.com,DIRECT
-DOMAIN-SUFFIX,www.whatismyip.com,DIRECT
-DOMAIN-SUFFIX,www.xiu8.com,DIRECT
-DOMAIN-SUFFIX,www.zimuzu.io,DIRECT
-DOMAIN-SUFFIX,www.zimuzu.tv,DIRECT
-DOMAIN-SUFFIX,yiigle.com,DIRECT
-DOMAIN-SUFFIX,yxdown.com,DIRECT
-DOMAIN-SUFFIX,zhangle.com,DIRECT
-DOMAIN,blzddist1-a.akamaihd.net,DIRECT
-DOMAIN,images-cn.ssl-images-amazon.com,DIRECT
-DOMAIN,origin-a.akamaihd.net,DIRECT
-DOMAIN,steamcommunity-a.akamaihd.net,DIRECT
-
-# 其他未匹配流量默认直连。
-FINAL,DIRECT

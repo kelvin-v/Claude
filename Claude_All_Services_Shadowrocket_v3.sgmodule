@@ -1,17 +1,8 @@
-#!name=Claude All Services Proxy v3 (2026-10-10)
-#!desc=Maximal Claude/Anthropic overlay: iOS, web, desktop, Code, Artifacts, auth, telemetry, supported third parties. Shared-service traffic may also be proxied; no MITM.
-#!author=ChatGPT
-
-# IMPORT: disable earlier Claude modules, enable this module; active policy PROXY must exist.
-# NOTES: Includes non-iOS related services and third-party shared domains deliberately.
-# IMPORTANT: Domain routes on the phone cannot govern Anthropic server-side tool egress.
-# WARNING: Wide Google/GitHub/Stripe/Microsoft/connector rules also redirect other apps.
-# IP 160.79.104.0/21 is officially OUTBOUND-only; included only for maximal request, not required by Claude iOS.
-# NTP is deliberately excluded: NTP supplies UTC; it does not reveal system timezone.
+#!name=AI / Google / X / GitHub 专项代理
+#!desc=明确海外服务域名及原有服务 IP 规则；不使用宽泛关键词，不包含默认兜底。
+#!author=kelvin-v / ChatGPT
 
 [Rule]
-
-# --- Anthropic / Claude primary and branded ecosystem (including all v2) ---
 DOMAIN-SUFFIX,anthropic.com,PROXY
 DOMAIN-SUFFIX,ant.dev,PROXY
 DOMAIN-SUFFIX,antspace.dev,PROXY
@@ -28,10 +19,6 @@ DOMAIN,anthropic.auth0.com,PROXY
 DOMAIN,anthropic.com.cdn.cloudflare.net,PROXY
 DOMAIN,servd-anthropic-website.b-cdn.net,PROXY
 DOMAIN,anthropic-com.ghost.io,PROXY
-DOMAIN-KEYWORD,anthropic,PROXY
-DOMAIN-KEYWORD,claude,PROXY
-
-# --- Statsig SDK / experiment and fallback endpoints (official Statsig inventory) ---
 DOMAIN-SUFFIX,statsigapi.net,PROXY
 DOMAIN-SUFFIX,statsigcdn.com,PROXY
 DOMAIN-SUFFIX,featuregates.org,PROXY
@@ -42,89 +29,28 @@ DOMAIN-SUFFIX,beyondwickedmapping.org,PROXY
 DOMAIN,api.statsig.com,PROXY
 DOMAIN,console.statsig.com,PROXY
 DOMAIN,cdn.console.statsig.com,PROXY
-DOMAIN,cloudflare-dns.com,PROXY
 DOMAIN,idliststorage.blob.core.windows.net,PROXY
 DOMAIN,cdn.growthbook.io,PROXY
-
-# --- Crash monitoring / anti-fraud / analytics / customer support ---
-DOMAIN-SUFFIX,sentry.io,PROXY
-DOMAIN-SUFFIX,datadoghq.com,PROXY
-DOMAIN-SUFFIX,datadoghq.eu,PROXY
-DOMAIN-SUFFIX,sift.com,PROXY
 DOMAIN-SUFFIX,intercom.io,PROXY
 DOMAIN-SUFFIX,intercomcdn.com,PROXY
-DOMAIN-SUFFIX,intercom.com,PROXY
 DOMAIN,browser-intake-us5-datadoghq.com,PROXY
 DOMAIN,cdn.usefathom.com,PROXY
-DOMAIN-KEYWORD,datadog,PROXY
-DOMAIN-KEYWORD,sentry,PROXY
-DOMAIN-KEYWORD,sift,PROXY
-
-# --- Authentication / anti-bot / sign-in (some hosts are shared) ---
 DOMAIN,challenges.cloudflare.com,PROXY
-DOMAIN,accounts.google.com,PROXY
-DOMAIN,apis.google.com,PROXY
 DOMAIN-SUFFIX,googleapis.com,PROXY
 DOMAIN-SUFFIX,googleusercontent.com,PROXY
 DOMAIN-SUFFIX,gstatic.com,PROXY
 DOMAIN,login.microsoftonline.com,PROXY
-DOMAIN,graph.microsoft.com,PROXY
-DOMAIN,entra.microsoft.com,PROXY
-DOMAIN,appsforoffice.microsoft.com,PROXY
-
-# --- Artifact viewer external fonts and JS CDN (explicit Anthropic documents) ---
-DOMAIN,cdnjs.cloudflare.com,PROXY
-DOMAIN,cdn.jsdelivr.net,PROXY
-DOMAIN,cdn.tailwindcss.com,PROXY
-DOMAIN,code.jquery.com,PROXY
-DOMAIN,unpkg.com,PROXY
-
-# --- Claude Code / GitHub / plugin marketplace / metadata and downloads ---
 DOMAIN-SUFFIX,github.com,PROXY
 DOMAIN-SUFFIX,githubusercontent.com,PROXY
 DOMAIN-SUFFIX,githubassets.com,PROXY
 DOMAIN-SUFFIX,github.io,PROXY
-DOMAIN-SUFFIX,brew.sh,PROXY
 DOMAIN-SUFFIX,googlesource.com,PROXY
-DOMAIN-SUFFIX,npmjs.org,PROXY
-DOMAIN-SUFFIX,npmjs.com,PROXY
-
-# --- Cloud file/code execution approved package repositories (Anthropic Help) ---
-DOMAIN-SUFFIX,pypi.org,PROXY
-DOMAIN-SUFFIX,pythonhosted.org,PROXY
-DOMAIN-SUFFIX,crates.io,PROXY
-DOMAIN,archive.ubuntu.com,PROXY
-DOMAIN,security.ubuntu.com,PROXY
-DOMAIN-SUFFIX,yarnpkg.com,PROXY
-
-# --- Payments (Anthropic confirmed Stripe use; shared endpoints) ---
-DOMAIN-SUFFIX,stripe.com,PROXY
-DOMAIN-SUFFIX,stripe.network,PROXY
-DOMAIN-SUFFIX,link.com,PROXY
-
-# --- Potential human-initiated connector authorization frontends (shared providers) ---
-DOMAIN-SUFFIX,slack.com,PROXY
-DOMAIN-SUFFIX,notion.so,PROXY
-DOMAIN-SUFFIX,notion.site,PROXY
-DOMAIN-SUFFIX,linear.app,PROXY
-DOMAIN-SUFFIX,figma.com,PROXY
-DOMAIN-SUFFIX,dropbox.com,PROXY
-DOMAIN-SUFFIX,box.com,PROXY
-
-# --- Official Anthropic inbound ranges, outbound-only expansion and ASN/BGP ---
-IP-CIDR,160.79.104.0/23,PROXY,no-resolve
 IP-CIDR,160.79.104.0/21,PROXY,no-resolve
-# Additional Anthropic official IPv4 ranges (2026-11-16): inbound /22; outbound-only /20.
 IP-CIDR,153.61.224.0/22,PROXY,no-resolve
 IP-CIDR,153.61.208.0/20,PROXY,no-resolve
 IP-CIDR6,2607:6bc0::/48,PROXY,no-resolve
 IP-CIDR6,2607:6bc0:11::/48,PROXY,no-resolve
 IP-ASN,399358,PROXY,no-resolve
-
-# --- OpenAI / ChatGPT (web, iOS, Android, desktop, Codex, Sora, voice) ---
-# Official allowlist: help.openai.com/en/articles/9247338
-# Owned and CDN inventory aligned with v2fly domain-list-community data/openai.
-# intercom, sentry, datadog, stripe, statsig, and challenges.cloudflare.com are already above.
 DOMAIN-SUFFIX,openai.com,PROXY
 DOMAIN-SUFFIX,chatgpt.com,PROXY
 DOMAIN-SUFFIX,chat.com,PROXY
@@ -136,8 +62,6 @@ DOMAIN-SUFFIX,chatgpt.site,PROXY
 DOMAIN-SUFFIX,crixet.com,PROXY
 DOMAIN-SUFFIX,openaimerge.com,PROXY
 DOMAIN-SUFFIX,ai.com,PROXY
-DOMAIN-KEYWORD,openai,PROXY
-DOMAIN-KEYWORD,chatgpt,PROXY
 DOMAIN,openai.com.cdn.cloudflare.net,PROXY
 DOMAIN,chat.openai.com.cdn.cloudflare.net,PROXY
 DOMAIN,openaiapi-site.azureedge.net,PROXY
@@ -146,7 +70,6 @@ DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,PROXY
 DOMAIN,openaicom.imgix.net,PROXY
 DOMAIN,openaicomproductionae4b.blob.core.windows.net,PROXY
 DOMAIN,production-openaicom-storage.azureedge.net,PROXY
-DOMAIN-KEYWORD,chatgpt-async-webps,PROXY
 DOMAIN-SUFFIX,chatgpt.livekit.cloud,PROXY
 DOMAIN-SUFFIX,host.livekit.cloud,PROXY
 DOMAIN-SUFFIX,turn.livekit.cloud,PROXY
@@ -161,3 +84,48 @@ DOMAIN,workos.imgix.net,PROXY
 DOMAIN-SUFFIX,ct.sendgrid.net,PROXY
 DOMAIN,humb.apple.com,PROXY
 DOMAIN,openai.qualtrics.com,PROXY
+DOMAIN-SUFFIX,google.com,PROXY
+DOMAIN-SUFFIX,googlevideo.com,PROXY
+DOMAIN-SUFFIX,youtube.com,PROXY
+DOMAIN-SUFFIX,youtu.be,PROXY
+DOMAIN-SUFFIX,ytimg.com,PROXY
+DOMAIN-SUFFIX,youtube-nocookie.com,PROXY
+DOMAIN-SUFFIX,gvt1.com,PROXY
+DOMAIN-SUFFIX,gvt2.com,PROXY
+DOMAIN-SUFFIX,google,PROXY
+DOMAIN-SUFFIX,google.dev,PROXY
+DOMAIN-SUFFIX,googleblog.com,PROXY
+DOMAIN-SUFFIX,withgoogle.com,PROXY
+DOMAIN-SUFFIX,googleplex.com,PROXY
+DOMAIN-SUFFIX,googleweblight.com,PROXY
+DOMAIN-SUFFIX,x.com,PROXY
+DOMAIN-SUFFIX,twitter.com,PROXY
+DOMAIN-SUFFIX,t.co,PROXY
+DOMAIN-SUFFIX,twimg.com,PROXY
+DOMAIN-SUFFIX,grok.com,PROXY
+DOMAIN-SUFFIX,x.ai,PROXY
+DOMAIN-SUFFIX,twitteroauth.com,PROXY
+DOMAIN-SUFFIX,githubcopilot.com,PROXY
+DOMAIN-SUFFIX,cloudflare-dns.com,PROXY
+DOMAIN,js.stripe.com,PROXY
+DOMAIN,o207216.ingest.sentry.io,PROXY
+DOMAIN,o33249.ingest.sentry.io,PROXY
+DOMAIN,rum.browser-intake-datadoghq.com,PROXY
+DOMAIN,register.appattest.apple.com,PROXY
+DOMAIN-SUFFIX,microsoftonline.com,PROXY
+DOMAIN-SUFFIX,windows.net,PROXY
+DOMAIN-SUFFIX,tiktokd.net,PROXY
+DOMAIN-SUFFIX,tiktokd.org,PROXY
+DOMAIN-SUFFIX,tiktok.com,PROXY
+DOMAIN-SUFFIX,tiktokv.com,PROXY
+DOMAIN-SUFFIX,tiktokcdn.com,PROXY
+DOMAIN-SUFFIX,tiktokcdn-us.com,PROXY
+DOMAIN-SUFFIX,tiktokrow.com,PROXY
+DOMAIN-SUFFIX,tiktokmusic.app,PROXY
+DOMAIN-SUFFIX,capcut.com,PROXY
+DOMAIN-SUFFIX,capcut.net,PROXY
+DOMAIN-SUFFIX,lemon8-app.com,PROXY
+DOMAIN-SUFFIX,byteplus.com,PROXY
+DOMAIN,mask.icloud.com,PROXY
+DOMAIN,mask-h2.icloud.com,PROXY
+DOMAIN,mask-api.icloud.com,PROXY
