@@ -1,6 +1,6 @@
 #!name=AI / Google / X / GitHub 专项代理
-#!desc=明确海外服务域名及原有服务 IP 规则；不使用宽泛关键词，不包含默认兜底。
-#!author=kelvin-v / ChatGPT
+#!desc=明确海外核心服务域名及 IP 规则（无宽泛关键词、无冗余重复、全部 IP 规则带 no-resolve）。
+#!author=kelvin-v
 
 [Rule]
 DOMAIN-SUFFIX,anthropic.com,PROXY
@@ -29,22 +29,12 @@ DOMAIN-SUFFIX,beyondwickedmapping.org,PROXY
 DOMAIN,api.statsig.com,PROXY
 DOMAIN,console.statsig.com,PROXY
 DOMAIN,cdn.console.statsig.com,PROXY
-DOMAIN,idliststorage.blob.core.windows.net,PROXY
 DOMAIN,cdn.growthbook.io,PROXY
 DOMAIN-SUFFIX,intercom.io,PROXY
 DOMAIN-SUFFIX,intercomcdn.com,PROXY
 DOMAIN,browser-intake-us5-datadoghq.com,PROXY
 DOMAIN,cdn.usefathom.com,PROXY
 DOMAIN,challenges.cloudflare.com,PROXY
-DOMAIN-SUFFIX,googleapis.com,PROXY
-DOMAIN-SUFFIX,googleusercontent.com,PROXY
-DOMAIN-SUFFIX,gstatic.com,PROXY
-DOMAIN,login.microsoftonline.com,PROXY
-DOMAIN-SUFFIX,github.com,PROXY
-DOMAIN-SUFFIX,githubusercontent.com,PROXY
-DOMAIN-SUFFIX,githubassets.com,PROXY
-DOMAIN-SUFFIX,github.io,PROXY
-DOMAIN-SUFFIX,googlesource.com,PROXY
 IP-CIDR,160.79.104.0/21,PROXY,no-resolve
 IP-CIDR,153.61.224.0/22,PROXY,no-resolve
 IP-CIDR,153.61.208.0/20,PROXY,no-resolve
@@ -65,10 +55,8 @@ DOMAIN-SUFFIX,ai.com,PROXY
 DOMAIN,openai.com.cdn.cloudflare.net,PROXY
 DOMAIN,chat.openai.com.cdn.cloudflare.net,PROXY
 DOMAIN,openaiapi-site.azureedge.net,PROXY
-DOMAIN,openaiassets.blob.core.windows.net,PROXY
 DOMAIN,openaicom-api-bdcpf8c6d2e9atf6.z01.azurefd.net,PROXY
 DOMAIN,openaicom.imgix.net,PROXY
-DOMAIN,openaicomproductionae4b.blob.core.windows.net,PROXY
 DOMAIN,production-openaicom-storage.azureedge.net,PROXY
 DOMAIN-SUFFIX,chatgpt.livekit.cloud,PROXY
 DOMAIN-SUFFIX,host.livekit.cloud,PROXY
@@ -84,7 +72,17 @@ DOMAIN,workos.imgix.net,PROXY
 DOMAIN-SUFFIX,ct.sendgrid.net,PROXY
 DOMAIN,humb.apple.com,PROXY
 DOMAIN,openai.qualtrics.com,PROXY
+DOMAIN-SUFFIX,cursor.sh,PROXY
+DOMAIN-SUFFIX,cursor.com,PROXY
+DOMAIN-SUFFIX,perplexity.ai,PROXY
+DOMAIN-SUFFIX,poe.com,PROXY
+DOMAIN-SUFFIX,huggingface.co,PROXY
+DOMAIN-SUFFIX,notion.so,PROXY
+DOMAIN-SUFFIX,notion.site,PROXY
 DOMAIN-SUFFIX,google.com,PROXY
+DOMAIN-SUFFIX,googleapis.com,PROXY
+DOMAIN-SUFFIX,googleusercontent.com,PROXY
+DOMAIN-SUFFIX,gstatic.com,PROXY
 DOMAIN-SUFFIX,googlevideo.com,PROXY
 DOMAIN-SUFFIX,youtube.com,PROXY
 DOMAIN-SUFFIX,youtu.be,PROXY
@@ -98,6 +96,8 @@ DOMAIN-SUFFIX,googleblog.com,PROXY
 DOMAIN-SUFFIX,withgoogle.com,PROXY
 DOMAIN-SUFFIX,googleplex.com,PROXY
 DOMAIN-SUFFIX,googleweblight.com,PROXY
+DOMAIN-SUFFIX,googlesource.com,PROXY
+DOMAIN-SUFFIX,gemini.com,PROXY
 DOMAIN-SUFFIX,x.com,PROXY
 DOMAIN-SUFFIX,twitter.com,PROXY
 DOMAIN-SUFFIX,t.co,PROXY
@@ -105,6 +105,10 @@ DOMAIN-SUFFIX,twimg.com,PROXY
 DOMAIN-SUFFIX,grok.com,PROXY
 DOMAIN-SUFFIX,x.ai,PROXY
 DOMAIN-SUFFIX,twitteroauth.com,PROXY
+DOMAIN-SUFFIX,github.com,PROXY
+DOMAIN-SUFFIX,githubusercontent.com,PROXY
+DOMAIN-SUFFIX,githubassets.com,PROXY
+DOMAIN-SUFFIX,github.io,PROXY
 DOMAIN-SUFFIX,githubcopilot.com,PROXY
 DOMAIN-SUFFIX,cloudflare-dns.com,PROXY
 DOMAIN,js.stripe.com,PROXY

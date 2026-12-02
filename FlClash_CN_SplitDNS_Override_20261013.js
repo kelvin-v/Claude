@@ -29,29 +29,36 @@ const main = (config) => {
   // Never replace an existing working configuration with an unusable proxy policy.
   if (!target) return config;
 
+  // Split DNS without self-reference or plaintext overseas DNS bootstrap poisoning:
+  // - Domestic/DIRECT queries use encrypted AliDNS/DNSPod DoH over DIRECT.
+  // - Overseas/proxied queries use IP-based Google/Cloudflare DoH over the selected proxy.
   const cnDNS = ["https://dns.alidns.com/dns-query#DIRECT", "https://doh.pub/dns-query#DIRECT"];
-  const proxyDNS = ["https://dns.google/dns-query#" + target, "https://cloudflare-dns.com/dns-query#" + target];
+  const proxyDNS = ["https://8.8.8.8/dns-query#" + target, "https://1.1.1.1/dns-query#" + target];
   const oldDNS = config.dns && typeof config.dns === "object" ? config.dns : {};
+  const defaultFakeIpFilter = [
+    "*.lan", "*.local", "+.msftconnecttest.com", "+.msftncsi.com",
+    "time.*.com", "ntp.*.com", "+.tailscale.com", "+.ts.net"
+  ];
   config.dns = {
     ...oldDNS,
     enable: true,
     ipv6: false,
     "enhanced-mode": oldDNS["enhanced-mode"] || "fake-ip",
+    "fake-ip-filter": Array.isArray(oldDNS["fake-ip-filter"]) && oldDNS["fake-ip-filter"].length
+      ? oldDNS["fake-ip-filter"]
+      : defaultFakeIpFilter,
     "default-nameserver": ["223.5.5.5", "119.29.29.29"],
-    "proxy-server-nameserver": ["https://dns.alidns.com/dns-query#DIRECT", "https://doh.pub/dns-query#DIRECT"],
+    "proxy-server-nameserver": cnDNS,
     "direct-nameserver": cnDNS,
     "direct-nameserver-follow-policy": true,
     nameserver: proxyDNS,
     fallback: [],
     "respect-rules": true,
     "nameserver-policy": {
-      ...oldDNS["nameserver-policy"],
       "rule-set:KELVIN_CN_CUSTOM,KELVIN_CN_FULL": cnDNS,
       "+.cn": cnDNS,
       "+.lan": ["system"],
-      "+.local": ["system"],
-      "dns.google": proxyDNS,
-      "cloudflare-dns.com": proxyDNS
+      "+.local": ["system"]
     }
   };
 
@@ -62,6 +69,16 @@ const main = (config) => {
       type: "http", behavior: "classical", format: "yaml", interval: 86400, proxy: target,
       url: "https://raw.githubusercontent.com/kelvin-v/Claude/main/FlClash_Claude_Existing_Rules_20261013.yaml",
       path: "./ruleset/kelvin-claude-20261013.yaml"
+    },
+    KELVIN_AD: {
+      type: "http", behavior: "domain", format: "yaml", interval: 86400, proxy: target,
+      url: "https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/master/anti-ad-clash.yaml",
+      path: "./ruleset/kelvin-anti-ad.yaml"
+    },
+    KELVIN_GFW: {
+      type: "http", behavior: "domain", format: "mrs", interval: 86400, proxy: target,
+      url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.mrs",
+      path: "./ruleset/kelvin-gfw.mrs"
     },
     KELVIN_CN_CUSTOM: {
       type: "http", behavior: "domain", format: "yaml", interval: 86400, proxy: target,
@@ -81,12 +98,12 @@ const main = (config) => {
   };
 
   const oldRules = Array.isArray(config.rules) ? config.rules.filter(x => typeof x === "string") : [];
-  const keep = oldRules.filter(r => !/^(MATCH|FINAL),/.test(r));
-  // Keep user ad/tracker blocking ahead of new direct routing.
-  const rejected = keep.filter(r => /,(REJECT|REJECT-DROP)(,|$)/.test(r));
+  // Drop MATCH/FINAL and bare GEOIP,CN,DIRECT (which triggers unnecessary proxy DNS lookups before MATCH,DIRECT).
+  const keep = oldRules.filter(r => !/^(MATCH|FINAL),/i.test(r) && !/^GEOIP,CN,DIRECT$/i.test(r.trim()));
+  const rejected = keep.filter(r => /,(REJECT|REJECT-DROP)(,|$)/i.test(r));
   const remain = keep.filter(r => !rejected.includes(r));
+
   // Parity with Shadowrocket CN Direct Fast: keep targeted Fanqie/Pangolin ad hosts blocked.
-  // Existing user REJECT rules and all node/group settings remain intact.
   const fanqieBlocked = [
     "DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT",
     "DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT",
@@ -115,25 +132,55 @@ const main = (config) => {
     "DOMAIN,ads5-normal-hl.zijieapi.com,REJECT",
     "DOMAIN,ads5-normal-lq.zijieapi.com,REJECT"
   ];
-  const overseas = [
-    "claude.ai", "anthropic.com", "claude.com", "openai.com", "chatgpt.com", "oaistatic.com",
-    "google.com", "googleapis.com", "gstatic.com", "github.com", "githubusercontent.com",
-    "dns.google", "cloudflare-dns.com", "tiktok.com", "tiktokv.com", "tiktokcdn.com",
-    "tiktokcdn-us.com", "tiktokrow.com", "capcut.com", "capcut.net", "lemon8-app.com",
-    "byteplus.com", "bytedance.com", "bytedance.net", "bytedance.org",
-    "microsoftonline.com", "windows.net", "tiktokd.net", "tiktokd.org"
-  ].map(d => "DOMAIN-SUFFIX," + d + "," + target);
+
+  // Overseas service IP ranges (Telegram, Google, Twitter, etc.) matching Shadowrocket; all no-resolve.
+  const proxyIPs = [
+    "IP-CIDR,91.108.56.0/22," + target + ",no-resolve",
+    "IP-CIDR,91.108.4.0/22," + target + ",no-resolve",
+    "IP-CIDR,91.108.8.0/22," + target + ",no-resolve",
+    "IP-CIDR,91.108.16.0/22," + target + ",no-resolve",
+    "IP-CIDR,91.108.12.0/22," + target + ",no-resolve",
+    "IP-CIDR,149.154.160.0/20," + target + ",no-resolve",
+    "IP-CIDR,91.105.192.0/23," + target + ",no-resolve",
+    "IP-CIDR,91.108.20.0/22," + target + ",no-resolve",
+    "IP-CIDR,185.76.151.0/24," + target + ",no-resolve",
+    "IP-CIDR6,2001:b28:f23d::/48," + target + ",no-resolve",
+    "IP-CIDR6,2001:b28:f23f::/48," + target + ",no-resolve",
+    "IP-CIDR6,2001:67c:4e8::/48," + target + ",no-resolve",
+    "IP-CIDR6,2001:b28:f23c::/48," + target + ",no-resolve",
+    "IP-CIDR6,2a0a:f280::/32," + target + ",no-resolve",
+    "IP-CIDR,18.194.0.0/15," + target + ",no-resolve",
+    "IP-CIDR,34.224.0.0/12," + target + ",no-resolve",
+    "IP-CIDR,74.125.0.0/16," + target + ",no-resolve",
+    "IP-CIDR,85.17.73.31/32," + target + ",no-resolve",
+    "IP-CIDR,50.7.31.230/32," + target + ",no-resolve",
+    "IP-CIDR,67.198.55.0/24," + target + ",no-resolve",
+    "IP-CIDR,109.239.140.0/24," + target + ",no-resolve"
+  ];
+
+  // Order rationale:
+  // 1. User existing REJECT + Fanqie/Pangolin REJECT.
+  // 2. KELVIN_CLAUDE (explicit AI/Google/YouTube/X/GitHub/TikTok proxy) BEFORE KELVIN_AD
+  //    so anti-AD never blocks statsigapi.net / featuregates.org / sentry / datadog endpoints
+  //    needed by Claude & ChatGPT, and BEFORE CN sets so overseas services never leak DIRECT.
+  // 3. KELVIN_AD (pure-domain anti-AD, zero IP-CIDR -> zero DNS trigger).
+  // 4. Explicit CN direct (.cn, custom 4k domains, MetaCubeX geosite/cn).
+  // 5. KELVIN_GFW (MetaCubeX geosite/gfw) + overseas IP ranges (all no-resolve).
+  // 6. KELVIN_CN_IP (no-resolve) + remaining subscription rules.
+  // 7. MATCH,DIRECT (no bare GEOIP,CN,DIRECT ahead of it, avoiding proxy DNS overhead on domestic traffic).
   const rules = [
-    ...rejected, ...fanqieBlocked, ...overseas, "RULE-SET,KELVIN_CLAUDE," + target, "DOMAIN-SUFFIX,cn,DIRECT",
+    ...rejected,
+    ...fanqieBlocked,
+    "RULE-SET,KELVIN_CLAUDE," + target,
+    "RULE-SET,KELVIN_AD,REJECT",
+    "DOMAIN-SUFFIX,cn,DIRECT",
     "RULE-SET,KELVIN_CN_CUSTOM,DIRECT",
     "RULE-SET,KELVIN_CN_FULL,DIRECT",
-    // Chinese mainland IPv4/IPv6 ranges: match an already-known destination IP only;
-    // do not trigger DNS lookup merely to evaluate this route.
+    "RULE-SET,KELVIN_GFW," + target,
+    ...proxyIPs,
     "RULE-SET,KELVIN_CN_IP,DIRECT,no-resolve",
     ...remain,
-    // Last-chance mainland IP decision for an unknown domain may trigger DNS resolution.
-    // Keep the large CN_IP rule-provider no-resolve to avoid extra premature DNS work.
-    "GEOIP,CN,DIRECT", "MATCH,DIRECT"
+    "MATCH,DIRECT"
   ];
   config.rules = [...new Set(rules)];
   // No changes to TUN, incoming port, original groups or node secrets.
