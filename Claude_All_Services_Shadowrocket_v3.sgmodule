@@ -95,6 +95,9 @@ DOMAIN-SUFFIX,withgoogle.com,PROXY
 DOMAIN-SUFFIX,googleplex.com,PROXY
 DOMAIN-SUFFIX,googleweblight.com,PROXY
 DOMAIN-SUFFIX,googlesource.com,PROXY
+DOMAIN,antigravity-unleash.goog,PROXY
+DOMAIN,antigravity-cli-auto-updater-974169037036.us-central1.run.app,PROXY
+DOMAIN,antigravity-hub-auto-updater-974169037036.us-central1.run.app,PROXY
 DOMAIN-SUFFIX,x.com,PROXY
 DOMAIN-SUFFIX,twitter.com,PROXY
 DOMAIN-SUFFIX,t.co,PROXY
