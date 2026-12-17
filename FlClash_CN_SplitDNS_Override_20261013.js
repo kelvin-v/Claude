@@ -84,6 +84,7 @@ function main(config) {
       "+.cn": cnDNS,
       "+.lan": ["system"],
       "+.local": ["system"],
+      "+.tailscale.com": cnDNS,
       "+.ts.net": ["system"]
     }
   };
@@ -171,13 +172,22 @@ function main(config) {
     "DOMAIN-SUFFIX,whoer.net," + target
   ];
 
+  // Tailscale processes, control plane, and Tailnet CIDR always bypass proxy (highest priority).
+  const tailscaleDirect = [
+    "PROCESS-NAME,tailscaled.exe,DIRECT",
+    "PROCESS-NAME,tailscale-ipn.exe,DIRECT",
+    "PROCESS-NAME,tailscaled,DIRECT",
+    "DOMAIN-SUFFIX,tailscale.com,DIRECT",
+    "DOMAIN-SUFFIX,ts.net,DIRECT",
+    "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve"
+  ];
+
   // Self-contained LAN & private IP direct rules (for pure-node subscriptions).
   const lanDirect = [
     "DOMAIN-SUFFIX,lan,DIRECT",
     "DOMAIN-SUFFIX,local,DIRECT",
     "IP-CIDR,127.0.0.0/8,DIRECT,no-resolve",
     "IP-CIDR,10.0.0.0/8,DIRECT,no-resolve",
-    "IP-CIDR,100.64.0.0/10,DIRECT,no-resolve",
     "IP-CIDR,172.16.0.0/12,DIRECT,no-resolve",
     "IP-CIDR,192.168.0.0/16,DIRECT,no-resolve",
     "IP-CIDR,169.254.0.0/16,DIRECT,no-resolve",
@@ -221,6 +231,7 @@ function main(config) {
   // 6. KELVIN_CN_IP (no-resolve) + remaining subscription rules.
   // 7. MATCH,DIRECT (no bare GEOIP,CN,DIRECT ahead of it, avoiding proxy DNS overhead on domestic traffic).
   const rules = [
+    ...tailscaleDirect,
     ...rejected,
     ...fanqieBlocked,
     ...leakTestProxy,
