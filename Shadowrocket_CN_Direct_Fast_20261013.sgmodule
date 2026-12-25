@@ -8,7 +8,7 @@ bypass-tun = 10.0.0.0/8,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,19
 
 [Rule]
 DOMAIN-SUFFIX,tail29cd41.ts.net,TAILSCALE
-IP-CIDR,100.85.58.109/32,TAILSCALE,no-resolve
+IP-CIDR,100.64.0.0/10,TAILSCALE,no-resolve
 DOMAIN-SUFFIX,pangolin-sdk-toutiao.com,REJECT
 DOMAIN-SUFFIX,pangolin-sdk-toutiao-b.com,REJECT
 DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
