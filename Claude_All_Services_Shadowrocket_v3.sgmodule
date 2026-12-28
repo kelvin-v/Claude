@@ -72,6 +72,10 @@ DOMAIN,humb.apple.com,PROXY
 DOMAIN,openai.qualtrics.com,PROXY
 DOMAIN-SUFFIX,cursor.sh,PROXY
 DOMAIN-SUFFIX,cursor.com,PROXY
+DOMAIN,accounts.spacexsi.com,PROXY
+DOMAIN-SUFFIX,cursor-cdn.com,PROXY
+DOMAIN-SUFFIX,cursorapi.com,PROXY
+DOMAIN-SUFFIX,cursorvm.com,PROXY
 DOMAIN-SUFFIX,perplexity.ai,PROXY
 DOMAIN-SUFFIX,poe.com,PROXY
 DOMAIN-SUFFIX,huggingface.co,PROXY
@@ -95,7 +99,6 @@ DOMAIN-SUFFIX,withgoogle.com,PROXY
 DOMAIN-SUFFIX,googleplex.com,PROXY
 DOMAIN-SUFFIX,googleweblight.com,PROXY
 DOMAIN-SUFFIX,googlesource.com,PROXY
-DOMAIN,antigravity-unleash.goog,PROXY
 DOMAIN,antigravity-cli-auto-updater-974169037036.us-central1.run.app,PROXY
 DOMAIN,antigravity-hub-auto-updater-974169037036.us-central1.run.app,PROXY
 DOMAIN-SUFFIX,x.com,PROXY
