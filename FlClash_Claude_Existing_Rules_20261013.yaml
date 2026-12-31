@@ -347,3 +347,4 @@ payload:
   - 'IP-CIDR,209.85.128.0/17,no-resolve'
   - 'IP-CIDR,216.58.192.0/19,no-resolve'
   - 'IP-CIDR,216.239.32.0/19,no-resolve'
+  - 'DOMAIN-SUFFIX,revenuecat.com'
